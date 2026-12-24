@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administrar EKO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:640px;padding:16px;font-family:system-ui,sans-serif;background:#f5f5f7;color:#1d1d1f}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #0a7d4f}
+h1{font-size:1.4rem}
+form{display:grid;gap:10px;margin:16px 0}
+label{display:grid;gap:4px;font-weight:600}
+label.check{display:flex;gap:8px}
+input,select,textarea,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:8px}
+button{background:#fff;cursor:pointer}
+button.main{background:#000;color:#fff}
+li{display:flex;gap:10px;align-items:center;background:#fff;padding:8px;margin-bottom:6px;border-radius:8px}
+ul{padding:0}
+li img{width:56px;height:56px;object-fit:contain}
+li span{flex:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Administrar productos</h1><button id="salir" hidden>Salir</button></header>
+<p id="msg" role="status"></p>
+
+<form id="login">
+  <label>Correo <input type="email" id="email" required></label>
+  <label>Contraseña <input type="password" id="clave" required></label>
+  <button class="main">Entrar</button>
+</form>
+
+<main id="panel" hidden>
+  <label>Clave de GitHub (para subir fotos) <input id="token" type="password" autocomplete="off"></label>
+  <form id="form-logo">
+    <img class="logo-img" src="img/logo.svg" alt="Logo actual" width="96">
+    <label>Nuevo logo <input id="logo" type="file" accept="image/*" required></label>
+    <button class="main">Cambiar logo</button>
+  </form>
+  <form id="form">
+    <label>Nombre <input id="nombre" required></label>
+    <label>Precio (USD) <input id="precio" type="number" min="0" step="0.01" required></label>
+    <label>Categoría <select id="categoria"><option value="linea-blanca">Línea Blanca</option><option value="cocinas">Cocinas y Electrodomésticos</option><option value="bombas">Bombas y Presurizadores</option><option value="electronica">Electrónica</option><option value="hogar">Hogar y Seguridad</option><option value="deportes">Deportes</option><option value="utensilios">Utensilios de Cocina</option></select></label>
+    <label>Descripción <textarea id="descripcion" rows="3"></textarea></label>
+    <label>Foto <input id="foto" type="file" accept="image/*"></label>
+    <label class="check"><input id="visible" type="checkbox" checked> Mostrar en la tienda</label>
+    <button class="main" id="guardar">Guardar producto</button>
+    <button type="button" id="cancelar">Limpiar formulario</button>
+  </form>
+  <input id="buscar" type="search" placeholder="Buscar producto">
+  <ul id="lista"></ul>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
