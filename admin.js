@@ -19,7 +19,50 @@ async function iniciar() {
     return aviso('No se pudo confirmar tu permiso de administrador.');
   }
   $('panel').hidden = false;
+  await cargarCategorias();
   cargar();
+}
+
+let categorias = [];
+
+async function cargarCategorias() {
+  const { data, error } = await db.from('categorias').select('*').order('nombre');
+  if (error) return aviso('No se pudieron cargar las categorías: ' + error.message);
+  categorias = data;
+  for (const [id, vacio] of [['categoria', 'Elige una categoría'], ['filtro', 'Todas las categorías']]) {
+    const antes = $(id).value;
+    $(id).replaceChildren(new Option(vacio, ''), ...data.map(c => new Option(c.nombre, c.nombre)));
+    $(id).value = data.some(c => c.nombre === antes) ? antes : '';
+  }
+  $('lista-cats').replaceChildren(...data.map(c => {
+    const fila = nodo('div');
+    fila.append(nodo('span', c.nombre),
+      boton('Renombrar', () => renombrar(c)),
+      boton('Borrar', () => borrarCategoria(c), 'danger'));
+    return fila;
+  }));
+}
+
+async function cambioCategorias(error) {
+  $('error-cat').textContent = !error ? ''
+    : error.code === '23505' ? 'Ya existe una categoría con ese nombre.'
+    : error.code === '23503' ? 'Tiene productos. Cámbialos de categoría antes de borrarla.'
+    : error.message;
+  await cargarCategorias();
+  cargar();
+}
+
+async function renombrar(c) {
+  const nombre = (prompt('Nuevo nombre', c.nombre) || '').trim();
+  if (!nombre || nombre === c.nombre) return;
+  const { error } = await db.from('categorias').update({ nombre }).eq('id', c.id);
+  cambioCategorias(error);
+}
+
+async function borrarCategoria(c) {
+  if (!confirm(`¿Borrar la categoría "${c.nombre}"?`)) return;
+  const { error } = await db.from('categorias').delete().eq('id', c.id);
+  cambioCategorias(error);
 }
 
 async function cargar() {
@@ -57,8 +100,7 @@ function pintar() {
       boton('Editar', () => abrir(p)),
       boton(p.visible ? 'Ocultar' : 'Mostrar', () => alternar(p)),
       boton('Borrar', () => borrar(p), 'danger'));
-    const opcion = [...$('categoria').options].find(o => o.value === p.categoria);
-    tr.append(foto, nodo('td', p.nombre), nodo('td', opcion ? opcion.text : p.categoria),
+    tr.append(foto, nodo('td', p.nombre), nodo('td', p.categoria),
       nodo('td', '$' + Number(p.precio).toFixed(2)), estado, acciones);
     return tr;
   });
@@ -170,8 +212,20 @@ $('login').onsubmit = async e => {
   iniciar();
 };
 $('salir').onclick = async () => { await db.auth.signOut(); aviso(''); iniciar(); };
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('activa', x === b));
+  for (const s of ['productos', 'categorias', 'ajustes']) $('sec-' + s).hidden = s !== b.dataset.sec;
+  $('error-cat').textContent = $('error-logo').textContent = '';
+});
+$('form-cat').onsubmit = async e => {
+  e.preventDefault();
+  const nombre = $('cat-nombre').value.trim();
+  if (!nombre) return;
+  const { error } = await db.from('categorias').insert({ nombre });
+  if (!error) $('form-cat').reset();
+  cambioCategorias(error);
+};
 $('nuevo').onclick = () => abrir();
-$('ajustes').onclick = () => $('modal-ajustes').showModal();
 document.querySelectorAll('.cerrar').forEach(b => b.onclick = () => b.closest('dialog').close());
 $('buscar').oninput = pintar;
 $('filtro').onchange = pintar;

@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const CATS = { 'linea-blanca': 'Línea Blanca', cocinas: 'Cocinas', bombas: 'Bombas de Agua', electronica: 'Electrónica', hogar: 'Hogar', deportes: 'Deportes', utensilios: 'Utensilios' };
+let categorias = [];
 let productos = [], categoria = '';
 
 function leer(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -22,7 +22,7 @@ function boton(texto, accion, clase, etiqueta) {
 const dinero = n => '$' + Number(n).toFixed(2);
 
 function pintarCategorias() {
-  const lista = [['', 'Todo'], ...Object.entries(CATS)];
+  const lista = [['', 'Todo'], ...categorias.map(c => [c.nombre, c.nombre])];
   if (favs.length) lista.push(['favoritos', 'Favoritos']);
   $('categorias').replaceChildren(...lista.map(([id, nombre]) => {
     const n = productos.filter(p => enCategoria(p, id)).length;
@@ -66,8 +66,12 @@ $('inicio').onclick = () => { categoria = ''; $('buscar').value = ''; pintar(); 
 document.documentElement.classList.toggle('claro', leer('eko-tema') === 'claro');
 $('tema').onclick = () => guardar('eko-tema', document.documentElement.classList.toggle('claro') ? 'claro' : 'oscuro');
 
-db.from('productos').select('*').eq('visible', true).order('id').then(({ data, error }) => {
-  if (error) return $('estado').textContent = 'No se pudieron cargar los productos. Recarga la página.';
-  productos = data;
+Promise.all([
+  db.from('productos').select('*').eq('visible', true).order('id'),
+  db.from('categorias').select('*').order('nombre')
+]).then(([p, c]) => {
+  if (p.error || c.error) return $('estado').textContent = 'No se pudieron cargar los productos. Recarga la página.';
+  productos = p.data;
+  categorias = c.data;
   pintar();
 });

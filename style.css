@@ -44,3 +44,8 @@ nav button{width:auto;white-space:nowrap;background:var(--card)}
 }
 .whatsapp{display:grid;place-items:center;width:62px;height:62px;padding:0;border-radius:50%}
 .whatsapp img{width:34px;height:34px}
+article h3{overflow-wrap:anywhere}
+.pie{flex-wrap:wrap}
+@media(max-width:360px){#grid{grid-template-columns:1fr}header{gap:6px}}
+.luna,:root.claro .sol{display:none}
+:root.claro .luna{display:block}
