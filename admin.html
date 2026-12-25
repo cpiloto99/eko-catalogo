@@ -4,56 +4,107 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Administrar EKO</title>
+<title>EKO · Administración</title>
 <style>
+:root{--v:#0a7d4f;--l:#e3e7e5;--m:#66706b}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:640px;padding:16px;font-family:system-ui,sans-serif;background:#f5f5f7;color:#1d1d1f}
-header{display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #0a7d4f}
-h1{font-size:1.4rem}
-form{display:grid;gap:10px;margin:16px 0}
-label{display:grid;gap:4px;font-weight:600}
-label.check{display:flex;gap:8px}
-input,select,textarea,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:8px}
-button{background:#fff;cursor:pointer}
-button.main{background:#000;color:#fff}
-li{display:flex;gap:10px;align-items:center;background:#fff;padding:8px;margin-bottom:6px;border-radius:8px}
-ul{padding:0}
-li img{width:56px;height:56px;object-fit:contain}
-li span{flex:1}
 [hidden]{display:none!important}
+body{margin:0;font:15px system-ui,sans-serif;background:#f4f6f5;color:#17201c}
+input,select,textarea,button{font:inherit;padding:9px 12px;border:1px solid var(--l);border-radius:8px;background:#fff;color:inherit}
+input,select,textarea{width:100%}
+button{cursor:pointer}
+.main{background:var(--v);border-color:var(--v);color:#fff;font-weight:600}
+.danger{color:#b42318}
+label{display:grid;gap:5px;font-weight:600}
+.card{background:#fff;border:1px solid var(--l);border-radius:12px;padding:16px}
+#login{max-width:360px;margin:12vh auto;display:grid;gap:14px}
+.top{display:flex;gap:12px;align-items:center;padding:10px 20px;background:#fff;border-bottom:1px solid var(--l)}
+.top img{height:40px}.top strong{flex:1}
+.wrap{max-width:1050px;margin:auto;padding:20px;display:grid;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stats b{display:block;font-size:1.7rem}.stats div{color:var(--m)}
+.bar{display:flex;gap:10px;flex-wrap:wrap}
+.bar input{flex:1;min-width:180px}.bar select{width:auto}
+.tabla{padding:0;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--l);white-space:nowrap}
+th{font-size:.8rem;text-transform:uppercase;color:var(--m)}
+td img{width:48px;height:48px;object-fit:contain;display:block}
+td button{margin-right:6px;padding:6px 10px}
+.pill{padding:3px 10px;border-radius:99px;background:#eee}
+.pill.on{background:#dcf3e8;color:var(--v)}
+dialog{border:0;border-radius:14px;padding:22px;width:min(520px,94vw)}
+dialog::backdrop{background:#0007}
+dialog form{display:grid;gap:12px}
+.check{display:flex;gap:8px}.check input{width:auto}
+.end{display:flex;justify-content:flex-end;gap:8px}
+#msg{position:fixed;bottom:16px;right:16px;max-width:90vw;background:#17201c;color:#fff;padding:12px 18px;border-radius:8px;margin:0}
+#msg:empty{display:none}
+#error{color:#b42318;margin:0}
 </style>
 </head>
 <body>
-<header><h1>Administrar productos</h1><button id="salir" hidden>Salir</button></header>
-<p id="msg" role="status"></p>
-
-<form id="login">
+<form id="login" class="card">
+  <h2>Administración EKO</h2>
   <label>Correo <input type="email" id="email" required></label>
   <label>Contraseña <input type="password" id="clave" required></label>
   <button class="main">Entrar</button>
 </form>
 
-<main id="panel" hidden>
-  <label>Clave de GitHub (para subir fotos) <input id="token" type="password" autocomplete="off"></label>
-  <form id="form-logo">
-    <img class="logo-img" src="img/logo.svg" alt="Logo actual" width="96">
-    <label>Nuevo logo <input id="logo" type="file" accept="image/*" required></label>
-    <button class="main">Cambiar logo</button>
-  </form>
+<div id="panel" hidden>
+  <header class="top">
+    <img class="logo-img" src="img/logo.svg" alt="EKO">
+    <strong>Productos</strong>
+    <a href="index.html" target="_blank">Ver tienda</a>
+    <button id="ajustes">Ajustes</button>
+    <button id="salir">Salir</button>
+  </header>
+  <main class="wrap">
+    <div class="stats">
+      <div class="card"><b id="total">0</b>Productos</div>
+      <div class="card"><b id="visibles">0</b>Visibles</div>
+      <div class="card"><b id="ocultos">0</b>Ocultos</div>
+    </div>
+    <div class="bar">
+      <input id="buscar" type="search" placeholder="Buscar por nombre">
+      <select id="filtro"><option value="">Todas las categorías</option><option value="linea-blanca">Línea Blanca</option><option value="cocinas">Cocinas y Electrodomésticos</option><option value="bombas">Bombas y Presurizadores</option><option value="electronica">Electrónica</option><option value="hogar">Hogar y Seguridad</option><option value="deportes">Deportes</option><option value="utensilios">Utensilios de Cocina</option></select>
+      <button class="main" id="nuevo">+ Nuevo producto</button>
+    </div>
+    <div class="card tabla">
+      <table>
+        <thead><tr><th>Foto</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="lista"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<dialog id="modal">
   <form id="form">
+    <h2 id="titulo">Nuevo producto</h2>
     <label>Nombre <input id="nombre" required></label>
     <label>Precio (USD) <input id="precio" type="number" min="0" step="0.01" required></label>
     <label>Categoría <select id="categoria"><option value="linea-blanca">Línea Blanca</option><option value="cocinas">Cocinas y Electrodomésticos</option><option value="bombas">Bombas y Presurizadores</option><option value="electronica">Electrónica</option><option value="hogar">Hogar y Seguridad</option><option value="deportes">Deportes</option><option value="utensilios">Utensilios de Cocina</option></select></label>
     <label>Descripción <textarea id="descripcion" rows="3"></textarea></label>
     <label>Foto <input id="foto" type="file" accept="image/*"></label>
     <label class="check"><input id="visible" type="checkbox" checked> Mostrar en la tienda</label>
-    <button class="main" id="guardar">Guardar producto</button>
-    <button type="button" id="cancelar">Limpiar formulario</button>
+    <p id="error" role="alert"></p>
+    <div class="end"><button type="button" class="cerrar">Cancelar</button><button class="main" id="guardar">Guardar</button></div>
   </form>
-  <input id="buscar" type="search" placeholder="Buscar producto">
-  <ul id="lista"></ul>
-</main>
+</dialog>
 
+<dialog id="modal-ajustes">
+  <h2>Ajustes</h2>
+  <form id="form-logo">
+    <label>Clave de GitHub (para subir fotos) <input id="token" type="password" autocomplete="off"></label>
+    <img class="logo-img" src="img/logo.svg" alt="Logo actual" width="90">
+    <label>Nuevo logo <input id="logo" type="file" accept="image/*" required></label>
+    <p id="error-logo" role="alert"></p>
+    <div class="end"><button type="button" class="cerrar">Cerrar</button><button class="main">Cambiar logo</button></div>
+  </form>
+</dialog>
+
+<p id="msg" role="status"></p>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script src="admin.js"></script>

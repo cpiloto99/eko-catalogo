@@ -1,66 +1,98 @@
 const $ = id => document.getElementById(id);
-let productos = [], actual = null;
-const aviso = t => $('msg').textContent = t;
+let productos = [], actual = null, reloj;
+
+function aviso(t) {
+  $('msg').textContent = t;
+  clearTimeout(reloj);
+  reloj = setTimeout(() => $('msg').textContent = '', 5000);
+}
 
 async function iniciar() {
   const { data: { session } } = await db.auth.getSession();
-  $('login').hidden = !!session;
-  $('salir').hidden = !session;
   $('panel').hidden = true;
+  $('login').hidden = !!session;
   if (!session) return;
-  const { data } = await db.from('admins').select('user_id');
-  if (!data || !data.length) return aviso('Esta cuenta no tiene permiso de administrador.');
+  const { data, error } = await db.from('admins').select('user_id');
+  if (error || !data.length) {
+    await db.auth.signOut();
+    $('login').hidden = false;
+    return aviso('No se pudo confirmar tu permiso de administrador.');
+  }
   $('panel').hidden = false;
   cargar();
 }
 
 async function cargar() {
-  const { data, error } = await db.from('productos').select('*').order('id');
+  const { data, error } = await db.from('productos').select('*').order('id', { ascending: false });
   if (error) return aviso('No se pudo cargar: ' + error.message);
   productos = data;
   pintar();
 }
 
-function boton(texto, accion) {
-  const b = document.createElement('button');
-  b.textContent = texto;
+function nodo(etiqueta, texto, clase) {
+  const n = document.createElement(etiqueta);
+  if (texto !== undefined) n.textContent = texto;
+  if (clase) n.className = clase;
+  return n;
+}
+
+function boton(texto, accion, clase) {
+  const b = nodo('button', texto, clase);
   b.onclick = accion;
   return b;
 }
 
 function pintar() {
-  const q = $('buscar').value.toLowerCase();
-  $('lista').replaceChildren(...productos.filter(p => p.nombre.toLowerCase().includes(q)).map(p => {
-    const li = document.createElement('li');
-    const img = document.createElement('img');
+  const q = $('buscar').value.toLowerCase(), cat = $('filtro').value;
+  $('total').textContent = productos.length;
+  $('visibles').textContent = productos.filter(p => p.visible).length;
+  $('ocultos').textContent = productos.filter(p => !p.visible).length;
+  const filas = productos.filter(p => p.nombre.toLowerCase().includes(q) && (!cat || p.categoria === cat)).map(p => {
+    const tr = nodo('tr'), foto = nodo('td'), img = nodo('img'), estado = nodo('td'), acciones = nodo('td');
     img.src = p.imagen || 'img/logo.svg';
     img.alt = '';
-    const s = document.createElement('span');
-    s.textContent = `${p.nombre}, $${p.precio}${p.visible ? '' : ' (oculto)'}`;
-    li.append(img, s, boton('Editar', () => editar(p)), boton('Borrar', () => borrar(p)));
-    return li;
-  }));
+    foto.append(img);
+    estado.append(nodo('span', p.visible ? 'Visible' : 'Oculto', p.visible ? 'pill on' : 'pill'));
+    acciones.append(
+      boton('Editar', () => abrir(p)),
+      boton(p.visible ? 'Ocultar' : 'Mostrar', () => alternar(p)),
+      boton('Borrar', () => borrar(p), 'danger'));
+    const opcion = [...$('categoria').options].find(o => o.value === p.categoria);
+    tr.append(foto, nodo('td', p.nombre), nodo('td', opcion ? opcion.text : p.categoria),
+      nodo('td', '$' + Number(p.precio).toFixed(2)), estado, acciones);
+    return tr;
+  });
+  if (!filas.length) {
+    const tr = nodo('tr'), td = nodo('td', productos.length ? 'Sin resultados.' : 'Todavía no hay productos.');
+    td.colSpan = 6;
+    tr.append(td);
+    filas.push(tr);
+  }
+  $('lista').replaceChildren(...filas);
 }
 
-function limpiar() {
-  actual = null;
+function abrir(p) {
+  actual = p || null;
   $('form').reset();
+  $('error').textContent = '';
+  $('titulo').textContent = p ? 'Editar producto' : 'Nuevo producto';
+  if (p) {
+    for (const c of ['nombre', 'precio', 'categoria', 'descripcion']) $(c).value = p[c];
+    $('visible').checked = p.visible;
+  }
+  $('modal').showModal();
 }
 
-function editar(p) {
-  actual = p;
-  $('form').reset();
-  for (const c of ['nombre', 'precio', 'categoria', 'descripcion']) $(c).value = p[c];
-  $('visible').checked = p.visible;
-  aviso('Editando: ' + p.nombre);
-  scrollTo(0, 0);
+async function alternar(p) {
+  const { error } = await db.from('productos').update({ visible: !p.visible }).eq('id', p.id);
+  if (error) return aviso('No se pudo cambiar: ' + error.message);
+  cargar();
 }
 
 async function borrar(p) {
-  if (!confirm(`¿Borrar "${p.nombre}"?`)) return;
+  if (!confirm(`¿Borrar "${p.nombre}"? No se puede deshacer.`)) return;
   const { error } = await db.from('productos').delete().eq('id', p.id);
   aviso(error ? 'No se pudo borrar: ' + error.message : 'Producto borrado.');
-  if (actual && actual.id === p.id) limpiar();
   cargar();
 }
 
@@ -106,7 +138,7 @@ $('salir').addEventListener('click', () => { localStorage.removeItem('eko-github
 $('form').onsubmit = async e => {
   e.preventDefault();
   $('guardar').disabled = true;
-  aviso('Guardando...');
+  $('error').textContent = 'Guardando...';
   try {
     const p = {
       nombre: $('nombre').value.trim(), precio: Number($('precio').value),
@@ -121,10 +153,10 @@ $('form').onsubmit = async e => {
     const { error } = actual ? await t.update(p).eq('id', actual.id) : await t.insert(p);
     if (error) throw error;
     aviso('Producto guardado.');
-    limpiar();
+    $('modal').close();
     cargar();
   } catch (err) {
-    aviso('No se pudo guardar: ' + err.message);
+    $('error').textContent = 'No se pudo guardar: ' + err.message;
   } finally {
     $('guardar').disabled = false;
   }
@@ -132,16 +164,17 @@ $('form').onsubmit = async e => {
 
 $('form-logo').onsubmit = async e => {
   e.preventDefault();
-  aviso('Subiendo logo...');
+  $('error-logo').textContent = 'Subiendo logo...';
   try {
     const url = await subirFoto($('logo').files[0], 'logo');
     const { data, error } = await db.from('ajustes').update({ logo: url }).eq('id', 1).select();
     if (error || !data.length) throw error || new Error('sin permiso');
-    document.querySelector('#form-logo img').src = url;
+    document.querySelectorAll('.logo-img').forEach(i => i.src = url);
+    $('error-logo').textContent = '';
     $('form-logo').reset();
     aviso('Logo cambiado.');
   } catch (err) {
-    aviso('No se pudo cambiar el logo: ' + err.message);
+    $('error-logo').textContent = 'No se pudo cambiar el logo: ' + err.message;
   }
 };
 
@@ -153,6 +186,10 @@ $('login').onsubmit = async e => {
   iniciar();
 };
 $('salir').onclick = async () => { await db.auth.signOut(); aviso(''); iniciar(); };
-$('cancelar').onclick = () => { limpiar(); aviso(''); };
+$('nuevo').onclick = () => abrir();
+$('ajustes').onclick = () => $('modal-ajustes').showModal();
+document.querySelectorAll('.cerrar').forEach(b => b.onclick = () => b.closest('dialog').close());
+$('token').onchange = () => localStorage.setItem('eko-github', $('token').value.trim());
 $('buscar').oninput = pintar;
+$('filtro').onchange = pintar;
 iniciar();
