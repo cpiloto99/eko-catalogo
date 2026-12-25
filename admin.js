@@ -107,33 +107,17 @@ async function reducir(archivo) {
   return new Promise(ok => c.toBlob(ok, 'image/webp', 0.8));
 }
 
-// Guarda la foto en la carpeta img/ del repositorio de GitHub
+// Guarda la foto en el almacenamiento de Supabase
 async function subirFoto(archivo, prefijo) {
-  const token = $('token').value.trim();
-  if (!token) throw new Error('falta la clave de GitHub');
-  if (!location.hostname.endsWith('.github.io')) throw new Error('las fotos solo se pueden subir desde el panel publicado en GitHub Pages');
-  const dueno = location.hostname.split('.')[0];
-  const repo = location.pathname.split('/')[1];
   const blob = await reducir(archivo);
-  const ruta = `img/${prefijo}-${Date.now()}.${blob.type.split('/')[1]}`;
-  const base64 = await new Promise((ok, mal) => {
-    const r = new FileReader();
-    r.onload = () => ok(r.result.split(',')[1]);
-    r.onerror = mal;
-    r.readAsDataURL(blob);
-  });
-  const res = await fetch(`https://api.github.com/repos/${dueno}/${repo}/contents/${ruta}`, {
-    method: 'PUT',
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
-    body: JSON.stringify({ message: 'Foto añadida desde el panel', content: base64 })
-  });
-  if (!res.ok) throw new Error('GitHub respondió ' + res.status + '. Revisa la clave y sus permisos.');
-  localStorage.setItem('eko-github', token);
-  return ruta;
+  const ruta = `${prefijo}-${Date.now()}.${blob.type.split('/')[1]}`;
+  const { error } = await db.storage.from('productos').upload(ruta, blob, { contentType: blob.type });
+  if (error) throw error;
+  return db.storage.from('productos').getPublicUrl(ruta).data.publicUrl;
 }
 
-$('token').value = localStorage.getItem('eko-github') || '';
-$('salir').addEventListener('click', () => { localStorage.removeItem('eko-github'); $('token').value = ''; });
+// Borra la clave de GitHub que guardaba la versión anterior
+localStorage.removeItem('eko-github');
 
 $('form').onsubmit = async e => {
   e.preventDefault();
@@ -189,7 +173,6 @@ $('salir').onclick = async () => { await db.auth.signOut(); aviso(''); iniciar()
 $('nuevo').onclick = () => abrir();
 $('ajustes').onclick = () => $('modal-ajustes').showModal();
 document.querySelectorAll('.cerrar').forEach(b => b.onclick = () => b.closest('dialog').close());
-$('token').onchange = () => localStorage.setItem('eko-github', $('token').value.trim());
 $('buscar').oninput = pintar;
 $('filtro').onchange = pintar;
 iniciar();

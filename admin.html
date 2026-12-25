@@ -96,7 +96,6 @@ dialog form{display:grid;gap:12px}
 <dialog id="modal-ajustes">
   <h2>Ajustes</h2>
   <form id="form-logo">
-    <label>Clave de GitHub (para subir fotos) <input id="token" type="password" autocomplete="off"></label>
     <img class="logo-img" src="img/logo.svg" alt="Logo actual" width="90">
     <label>Nuevo logo <input id="logo" type="file" accept="image/*" required></label>
     <p id="error-logo" role="alert"></p>
@@ -107,6 +106,6 @@ dialog form{display:grid;gap:12px}
 <p id="msg" role="status"></p>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
-<script src="admin.js"></script>
+<script src="admin.js?v=3"></script>
 </body>
 </html>
