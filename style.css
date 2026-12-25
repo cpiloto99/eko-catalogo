@@ -1,5 +1,5 @@
-:root{--bg:#202020;--top:#121212;--card:#181818;--txt:#f2f2f2;--mut:#999;--line:#333;--blue:#1479e6}
-:root.claro{--bg:#f3f4f6;--top:#fff;--card:#fff;--txt:#17181a;--mut:#666;--line:#ddd}
+:root{--bg:#0d0d0d;--top:#000;--card:#161616;--txt:#f2f2f2;--mut:#999;--line:#333;--acc:#fff;--on:#000}
+:root.claro{--bg:#f4f4f4;--top:#fff;--card:#fff;--txt:#111;--mut:#666;--line:#ddd;--acc:#000;--on:#fff}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--txt);font:16px Roboto,system-ui,sans-serif}
@@ -7,15 +7,14 @@ button,input,select{font:inherit;color:inherit;background:var(--card);border:1px
 button,select{cursor:pointer}
 header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:12px 40px;background:var(--top);border-bottom:1px solid var(--line)}
 header img{width:50px;height:50px;border-radius:50%;object-fit:contain;background:#fff}
-header strong{font-size:1.5rem}
 #buscar{flex:1;max-width:825px;margin:0 auto;padding:15px 24px;border-radius:30px;min-width:0}
 .round{position:relative;display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:none;border:1px solid var(--line);color:inherit;text-decoration:none;font-size:1.2rem}
 .layout{display:grid;grid-template-columns:300px 1fr;gap:40px;padding:14px 40px}
 aside h2{font-size:.85rem;text-transform:uppercase;color:var(--mut);margin:14px 15px}
 nav button{display:flex;justify-content:space-between;gap:8px;width:100%;padding:13px 15px;border:0;background:none;text-align:left}
 nav button span{color:var(--mut);font-size:.85rem}
-nav button.activa{background:var(--blue);color:#fff;font-weight:700}
-nav button.activa span{color:#fff}
+nav button.activa{background:var(--acc);color:var(--on);font-weight:700}
+nav button.activa span{color:var(--on)}
 .orden{display:block;text-align:right;margin-bottom:16px}
 .orden select{padding:6px 12px;margin-left:8px}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:17px}
@@ -24,14 +23,18 @@ article>img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
 article h3{margin:0;padding:14px 13px;font-size:1rem;flex:1}
 .pie{display:flex;justify-content:space-between;align-items:center;padding:0 12px 12px;font-size:1.25rem;font-weight:700}
 .fav{position:absolute;top:10px;right:10px;width:50px;height:50px;border:0;border-radius:50%;background:#222;color:#fff;font-size:1.5rem}
-.fav.on{color:#ff4d6d}
+.fav.on{background:#fff;color:#000}
 .whatsapp{position:fixed;right:20px;bottom:20px;z-index:3;padding:15px 24px;border-radius:40px;background:#25d366;color:#08240f;font-weight:700;text-decoration:none;box-shadow:0 4px 14px #0006}
 main{padding-bottom:80px}
+.inicio{display:flex;align-items:center;gap:8px;flex:none;height:46px;padding:0 18px;border-radius:30px;background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.inicio:hover{filter:brightness(1.12)}
 @media(max-width:800px){
 header{gap:8px;padding:10px;flex-wrap:wrap}
-header strong{flex:1}
+.inicio+.logo-img{margin-right:auto}
 #buscar{order:9;flex:0 0 100%;padding:11px 18px}
 .round{width:42px;height:42px}
+.inicio{height:42px;padding:0 12px}
+.inicio span{display:none}
 .layout{display:block;padding:10px}
 aside h2{display:none}
 nav{display:flex;overflow-x:auto;gap:8px;margin-bottom:12px}
@@ -39,3 +42,5 @@ nav button{width:auto;white-space:nowrap;background:var(--card)}
 #grid{grid-template-columns:repeat(2,1fr);gap:10px}
 .fav{width:38px;height:38px;font-size:1.1rem}
 }
+.whatsapp{display:grid;place-items:center;width:62px;height:62px;padding:0;border-radius:50%}
+.whatsapp img{width:34px;height:34px}
