@@ -206,7 +206,7 @@ $('form-logo').onsubmit = async e => {
 
 $('login').onsubmit = async e => {
   e.preventDefault();
-  const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('clave').value });
+  const { error } = await db.auth.signInWithPassword({ email: $('email').value.trim().includes('@') ? $('email').value.trim() : $('email').value.trim() + '@floric.com.cn', password: $('clave').value });
   if (error) return aviso('No se pudo entrar: ' + error.message);
   aviso('');
   iniciar();

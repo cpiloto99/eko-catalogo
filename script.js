@@ -24,12 +24,10 @@ const dinero = n => '$' + Number(n).toFixed(2);
 function pintarCategorias() {
   const lista = [['', 'Todo'], ...categorias.map(c => [c.nombre, c.nombre])];
   if (favs.length) lista.push(['favoritos', 'Favoritos']);
-  $('categorias').replaceChildren(...lista.map(([id, nombre]) => {
-    const n = productos.filter(p => enCategoria(p, id)).length;
-    const b = boton(nombre, () => { categoria = id; pintar(); }, id === categoria ? 'activa' : '');
-    b.append(el('span', n));
-    return b;
-  }));
+  // Solo se muestran las categorías que tienen productos visibles
+  $('categorias').replaceChildren(...lista
+    .filter(([id]) => !id || productos.some(p => enCategoria(p, id)))
+    .map(([id, nombre]) => boton(nombre, () => { categoria = id; pintar(); }, id === categoria ? 'activa' : '')));
 }
 function enCategoria(p, c) {
   return !c || (c === 'favoritos' ? favs.includes(p.id) : p.categoria === c);
