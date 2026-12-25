@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EKO · Catálogo</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header>
@@ -14,7 +14,6 @@
   <input id="buscar" type="search" placeholder="Buscar en la tienda">
   <a class="round" href="admin.html" aria-label="Administrar">👤</a>
   <button class="round" id="tema" aria-label="Cambiar tema">☾</button>
-  <button class="round" id="ver-carrito" aria-label="Carrito">🛒<b id="cuenta" hidden></b></button>
 </header>
 <div class="layout">
   <aside>
@@ -34,15 +33,9 @@
     <div id="grid"></div>
   </main>
 </div>
-<dialog id="carrito">
-  <h3>Tu carrito</h3>
-  <div id="items"></div>
-  <p id="total"></p>
-  <button class="azul" id="enviar">Pedir por WhatsApp</button>
-  <button class="cerrar">Seguir comprando</button>
-</dialog>
+<a class="whatsapp" href="https://wa.me/5354830898?text=Hola%20EKO%2C%20quiero%20informaci%C3%B3n" target="_blank" rel="noopener">WhatsApp</a>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
-<script src="script.js?v=2"></script>
+<script src="script.js?v=3"></script>
 </body>
 </html>
