@@ -113,7 +113,25 @@ function pintar() {
   $('lista').replaceChildren(...filas);
 }
 
+let extras = [];
+
+function pintarExtras() {
+  $('extras').replaceChildren(...extras.map(url => {
+    const d = nodo('div'), img = nodo('img'), quitar = boton('Quitar', () => {
+      extras = extras.filter(u => u !== url);
+      pintarExtras();
+    }, 'danger');
+    img.src = url;
+    img.alt = '';
+    quitar.type = 'button';
+    d.append(img, quitar);
+    return d;
+  }));
+}
+
 function abrir(p) {
+  extras = [...(p?.fotos || [])];
+  pintarExtras();
   actual = p || null;
   $('form').reset();
   $('error').textContent = '';
@@ -152,7 +170,7 @@ async function reducir(archivo) {
 // Guarda la foto en el almacenamiento de Supabase
 async function subirFoto(archivo, prefijo) {
   const blob = await reducir(archivo);
-  const ruta = `${prefijo}-${Date.now()}.${blob.type.split('/')[1]}`;
+  const ruta = `${prefijo}-${crypto.randomUUID()}.${blob.type.split('/')[1]}`;
   const { error } = await db.storage.from('productos').upload(ruta, blob, { contentType: blob.type });
   if (error) throw error;
   return db.storage.from('productos').getPublicUrl(ruta).data.publicUrl;
@@ -175,6 +193,9 @@ $('form').onsubmit = async e => {
     if (archivo) {
       p.imagen = await subirFoto(archivo, 'producto');
     }
+    const nuevas = [];
+    for (const f of $('mas-fotos').files) nuevas.push(await subirFoto(f, 'producto'));
+    p.fotos = [...extras, ...nuevas];
     const t = db.from('productos');
     const { error } = actual ? await t.update(p).eq('id', actual.id) : await t.insert(p);
     if (error) throw error;

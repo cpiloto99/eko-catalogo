@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EKO · Catálogo</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header>
@@ -32,9 +32,23 @@
     <div id="grid"></div>
   </main>
 </div>
+<dialog id="ficha">
+  <button id="cerrar-ficha" aria-label="Cerrar">✕</button>
+  <div class="galeria">
+    <img id="f-img" alt="">
+    <div id="f-minis"></div>
+  </div>
+  <div class="info">
+    <small id="f-cat"></small>
+    <h2 id="f-nombre"></h2>
+    <b id="f-precio"></b>
+    <p id="f-desc"></p>
+    <a id="f-wa" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+  </div>
+</dialog>
 <a class="whatsapp" href="https://wa.me/5354830898?text=Hola%20EKO%2C%20quiero%20informaci%C3%B3n" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><img src="whatsapp.svg" alt=""></a>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
-<script src="script.js?v=8"></script>
+<script src="script.js?v=9"></script>
 </body>
 </html>

@@ -72,6 +72,11 @@ td:only-child{grid-column:1/-1}
 td:last-child{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 td:last-child button{flex:1;margin:0}
 }
+#modal{max-height:92vh}
+#extras{display:flex;flex-wrap:wrap;gap:8px}
+#extras:empty{display:none}
+#extras div{display:grid;gap:4px;justify-items:center}
+#extras img{width:70px;height:70px;object-fit:contain;border:1px solid var(--l);border-radius:8px}
 </style>
 </head>
 <body>
@@ -145,7 +150,9 @@ td:last-child button{flex:1;margin:0}
     <label>Precio (USD) <input id="precio" type="number" min="0" step="0.01" required></label>
     <label>Categoría <select id="categoria" required></select></label>
     <label>Descripción <textarea id="descripcion" rows="3"></textarea></label>
-    <label>Foto <input id="foto" type="file" accept="image/*"></label>
+    <label>Foto principal <input id="foto" type="file" accept="image/*"></label>
+    <label>Más fotos (puedes elegir varias) <input id="mas-fotos" type="file" accept="image/*" multiple></label>
+    <div id="extras"></div>
     <label class="check"><input id="visible" type="checkbox" checked> Mostrar en la tienda</label>
     <p id="error" role="alert"></p>
     <div class="end"><button type="button" class="cerrar">Cancelar</button><button class="main" id="guardar">Guardar</button></div>
@@ -155,6 +162,6 @@ td:last-child button{flex:1;margin:0}
 <p id="msg" role="status"></p>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
-<script src="admin.js?v=8"></script>
+<script src="admin.js?v=9"></script>
 </body>
 </html>

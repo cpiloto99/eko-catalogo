@@ -52,12 +52,41 @@ function pintar() {
       pintar();
     }, favs.includes(p.id) ? 'fav on' : 'fav', 'Favorito');
     pie.append(el('span', dinero(p.precio)));
+    card.tabIndex = 0;
+    card.onclick = e => { if (!e.target.closest('button')) abrirFicha(p); };
+    card.onkeydown = e => { if (e.key === 'Enter' && e.target === card) abrirFicha(p); };
     card.append(img, fav, el('h3', p.nombre), pie);
     return card;
   }));
   pintarCategorias();
 }
 
+function abrirFicha(p) {
+  const fotos = [p.imagen, ...(p.fotos || [])].filter(Boolean);
+  if (!fotos.length) fotos.push('img/logo.svg');
+  const ver = url => {
+    $('f-img').src = url;
+    [...$('f-minis').children].forEach(b => b.classList.toggle('activa', b.dataset.url === url));
+  };
+  $('f-minis').replaceChildren(...(fotos.length > 1 ? fotos : []).map((url, i) => {
+    const b = boton('', () => ver(url), '', 'Foto ' + (i + 1)), img = el('img');
+    img.src = url;
+    img.alt = '';
+    b.dataset.url = url;
+    b.append(img);
+    return b;
+  }));
+  ver(fotos[0]);
+  $('f-img').alt = p.nombre;
+  $('f-nombre').textContent = p.nombre;
+  $('f-cat').textContent = p.categoria;
+  $('f-precio').textContent = dinero(p.precio);
+  $('f-desc').textContent = p.descripcion || 'Escríbenos para más información.';
+  $('f-wa').href = 'https://wa.me/5354830898?text=' + encodeURIComponent(`Hola EKO, me interesa: ${p.nombre} (${dinero(p.precio)})`);
+  $('ficha').showModal();
+}
+$('cerrar-ficha').onclick = () => $('ficha').close();
+$('ficha').onclick = e => { if (e.target === $('ficha')) $('ficha').close(); };
 $('buscar').oninput = pintar;
 $('orden').onchange = pintar;
 $('inicio').onclick = () => { categoria = ''; $('buscar').value = ''; pintar(); scrollTo(0, 0); };
